@@ -2,10 +2,9 @@ import { parseCSV } from "../src/basic-parser";
 import * as path from "path";
 
 const PEOPLE_CSV_PATH = path.join(__dirname, "../data/people.csv");
-
 test("parseCSV yields arrays", async () => {
   const results = await parseCSV(PEOPLE_CSV_PATH)
-  
+
   expect(results).toHaveLength(5);
   expect(results[0]).toEqual(["name", "age"]);
   expect(results[1]).toEqual(["Alice", "23"]);
@@ -16,7 +15,25 @@ test("parseCSV yields arrays", async () => {
 
 test("parseCSV yields only arrays", async () => {
   const results = await parseCSV(PEOPLE_CSV_PATH)
-  for(const row of results) {
+  for (const row of results) {
     expect(Array.isArray(row)).toBe(true);
   }
 });
+
+test("parseCSV contains header row (NOT GOOD!)", async () => {
+  const results = await parseCSV(PEOPLE_CSV_PATH)
+  expect(results[0]).toEqual(["name", "age"]);
+});
+
+test("parseCSV has 2 columns per row", async () => {
+  const results = await parseCSV(PEOPLE_CSV_PATH)
+  for (const row of results) {
+    expect(row).toHaveLength(2);
+  }
+});
+
+test("parseCSV does not coerce types (NOT GOOD!)", async () => {
+  const results = await parseCSV(PEOPLE_CSV_PATH)
+  expect(results[2][1]).toBe("thirty");
+});
+
